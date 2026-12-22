@@ -1,0 +1,2333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aula Viva Areandina | Licenciatura en Educación Infantil</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#00843D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    // Configuración de tipografía y paleta institucional esmeralda / marfil cálido
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            areandina: {
+              50: '#eefbf3',
+              100: '#d6f5e3',
+              200: '#b0eacc',
+              300: '#7cd8ae',
+              400: '#45bf8b',
+              500: '#22a36f',
+              600: '#00843D',
+              700: '#0d6939',
+              800: '#0d5330',
+              900: '#0c4428',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Reglas estrictas para prevenir desbordamiento horizontal en móviles y escritorio */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      max-width: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background-color: #faf9f5;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+    }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-areandina-200 selection:text-areandina-900">
+
+  <!-- ===================================================================== -->
+  <!-- ENCABEZADO SUPERIOR: CUENTA PERSISTENTE, MÉTRICAS Y CONTROLES          -->
+  <!-- ===================================================================== -->
+  <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30 shadow-sm w-full max-w-full">
+    <div class="max-w-6xl w-full mx-auto px-3 sm:px-6 py-3 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 min-w-0">
+        <!-- Marca institucional -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-areandina-600 to-areandina-700 flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h1 class="font-display font-bold text-slate-900 text-sm sm:text-lg leading-tight truncate">Aula Viva Areandina</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-areandina-100 text-areandina-800">
+                Educación Infantil
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500 truncate">Simulador Pedagógico • Licenciatura en Educación Infantil</p>
+          </div>
+        </div>
+
+        <!-- Usuario activo, botón Cambiar, Bitácora y Reiniciar simulación -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+          <div class="flex items-center gap-1.5 bg-areandina-50 border border-areandina-200 rounded-xl px-2.5 py-1.5 min-w-0">
+            <span class="text-[11px] font-bold text-areandina-800 shrink-0">Practicante:</span>
+            <span id="active-user-badge" class="text-xs font-extrabold text-slate-900 truncate max-w-[115px] sm:max-w-[165px]">
+              Practicante
+            </span>
+            <button
+              type="button"
+              onclick="openNameModal(true)"
+              class="px-2 py-0.5 rounded-lg bg-white hover:bg-areandina-100 text-areandina-800 border border-areandina-200 text-[11px] font-bold transition cursor-pointer shrink-0"
+            >
+              Cambiar
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onclick="toggleHistoryModal()"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer shrink-0"
+          >
+            <span>Bitácora (<span id="header-history-count">0</span>)</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openResetConfirmModal()"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer shrink-0"
+          >
+            <span>Reiniciar simulación</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Indicadores de desempeño (inician en 50%) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full min-w-0">
+        <div class="bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/70 min-w-0">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1">
+            <span>Empatía</span>
+            <span id="stat-empathy-val" class="text-areandina-700 font-bold">50%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="stat-empathy-bar" class="h-full bg-areandina-600 rounded-full transition-all duration-300" style="width: 50%"></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/70 min-w-0">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1">
+            <span>Límites y Aula</span>
+            <span id="stat-management-val" class="text-amber-700 font-bold">50%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="stat-management-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 50%"></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200/70 min-w-0">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1">
+            <span>Inclusión</span>
+            <span id="stat-inclusion-val" class="text-sky-700 font-bold">50%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div id="stat-inclusion-bar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 50%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENIDO PRINCIPAL DE LA APLICACIÓN                                  -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-5 min-w-0">
+
+    <!-- Selector de modos -->
+    <div id="mode-switcher" class="bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-xs grid grid-cols-1 sm:grid-cols-2 gap-1.5 w-full min-w-0">
+      <button
+        type="button"
+        id="btn-mode-quiz"
+        onclick="switchMode('quiz')"
+        class="w-full py-3 px-4 rounded-xl text-sm font-bold transition-all bg-areandina-600 text-white shadow-xs cursor-pointer text-center"
+      >
+        Modo A • Simulador de Decisiones
+      </button>
+      <button
+        type="button"
+        id="btn-mode-roleplay"
+        onclick="switchMode('roleplay')"
+        class="w-full py-3 px-4 rounded-xl text-sm font-bold transition-all text-slate-700 hover:bg-slate-100 cursor-pointer text-center"
+      >
+        Modo B • Juego de Roles en Vivo con Niños
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODO A: SIMULADOR DE DECISIONES (ESPAÑOL NEUTRO, TERCERA PERSONA)    -->
+    <!-- =================================================================== -->
+    <section id="section-quiz" class="space-y-4 w-full min-w-0 animate-fade-in">
+      <!-- Filtros por etapa educativa y botón Situación al azar -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3 min-w-0">
+        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+          <span class="text-xs font-bold text-slate-400 uppercase mr-1">Nivel:</span>
+          <button type="button" data-age="all" onclick="setAgeFilter('all')" class="age-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-areandina-100 text-areandina-800 border border-areandina-300 transition cursor-pointer">
+            Todos
+          </button>
+          <button type="button" data-age="parvulos" onclick="setAgeFilter('parvulos')" class="age-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 border border-transparent transition cursor-pointer">
+            Párvulos
+          </button>
+          <button type="button" data-age="prejardin" onclick="setAgeFilter('prejardin')" class="age-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 border border-transparent transition cursor-pointer">
+            Prejardín
+          </button>
+          <button type="button" data-age="jardin" onclick="setAgeFilter('jardin')" class="age-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 border border-transparent transition cursor-pointer">
+            Jardín / Transición
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 min-w-0">
+          <div class="flex items-center gap-1.5" title="Progreso de la ronda (5 situaciones)">
+            <span class="text-xs font-semibold text-slate-500">Ronda:</span>
+            <div id="quiz-round-dots" class="flex items-center gap-1"></div>
+          </div>
+          <button
+            type="button"
+            onclick="loadRandomScenario()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition cursor-pointer"
+          >
+            <span>🎲</span>
+            <span>Situación al azar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjeta del caso en tercera persona -->
+      <div id="quiz-card" class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-sm space-y-5 min-w-0">
+        <div class="space-y-2.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="quiz-category" class="px-3 py-1 rounded-full text-xs font-bold bg-areandina-100 text-areandina-800">
+              Regulación Emocional
+            </span>
+            <span id="quiz-age-label" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+              Prejardín (3-4 años)
+            </span>
+            <span id="quiz-moment" class="text-xs font-medium text-slate-500">
+              Actividad en el aula
+            </span>
+          </div>
+
+          <h2 id="quiz-title" class="font-display text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug break-words">
+            Cargando situación...
+          </h2>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-700 text-sm sm:text-base leading-relaxed space-y-2.5 break-words">
+            <p id="quiz-description"></p>
+            <p class="font-bold text-areandina-800">¿Qué harías como docente?</p>
+          </div>
+        </div>
+
+        <div id="quiz-options" class="space-y-3 min-w-0"></div>
+
+        <!-- Retroalimentación pedagógica tras elegir -->
+        <div id="quiz-feedback" class="hidden rounded-2xl p-5 sm:p-6 border-2 space-y-4 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="quiz-fb-icon" class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shrink-0">✓</div>
+              <div class="min-w-0">
+                <h3 id="quiz-fb-title" class="font-display font-bold text-base sm:text-lg truncate">Retroalimentación</h3>
+                <p id="quiz-fb-theory" class="text-xs font-semibold opacity-80 truncate"></p>
+              </div>
+            </div>
+            <div id="quiz-fb-deltas" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <p id="quiz-fb-text" class="text-sm sm:text-base leading-relaxed break-words"></p>
+
+          <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+            <button
+              type="button"
+              onclick="loadRandomScenario()"
+              class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm transition cursor-pointer"
+            >
+              🎲 Situación al azar
+            </button>
+            <button
+              type="button"
+              id="btn-next-quiz"
+              onclick="handleNextQuizStep()"
+              class="px-5 py-2.5 rounded-xl bg-areandina-600 hover:bg-areandina-700 text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+            >
+              Siguiente situación
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen al completar ronda de 5 casos -->
+      <div id="quiz-summary" class="hidden bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm space-y-5 text-center min-w-0">
+        <div class="w-14 h-14 rounded-2xl bg-areandina-100 text-areandina-700 flex items-center justify-center mx-auto text-2xl">
+          🎓
+        </div>
+        <h2 class="font-display text-2xl font-extrabold text-slate-900">Ronda de 5 Situaciones Completada</h2>
+        <p id="quiz-summary-text" class="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed"></p>
+        <div id="quiz-summary-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto"></div>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button type="button" onclick="startNewQuizRound()" class="px-5 py-3 rounded-xl bg-areandina-600 hover:bg-areandina-700 text-white font-bold text-sm transition cursor-pointer">
+            Nueva ronda de 5 casos
+          </button>
+          <button type="button" onclick="switchMode('roleplay')" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition cursor-pointer">
+            Ir al Juego de Roles
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODO B: JUEGO DE ROLES EN VIVO CON NIÑOS (TONO INFORMAL INFANTIL)   -->
+    <!-- =================================================================== -->
+    <section id="section-roleplay" class="hidden space-y-4 w-full min-w-0 animate-fade-in">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-sm space-y-3.5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">
+              Juego de Roles • Habla con los niños
+            </span>
+            <span id="rp-age-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+              Prejardín (4 años)
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onclick="startRandomRoleplay()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer"
+          >
+            <span>🎲</span>
+            <span>Situación al azar</span>
+          </button>
+        </div>
+
+        <div class="min-w-0">
+          <h2 id="rp-title" class="font-display text-lg sm:text-2xl font-extrabold text-slate-900 break-words">
+            Cargando escenario de rol...
+          </h2>
+          <p id="rp-context" class="text-sm sm:text-base text-slate-600 mt-1 leading-relaxed break-words"></p>
+        </div>
+
+        <div id="rp-participants" class="flex flex-wrap items-center gap-2 pt-1"></div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col min-w-0">
+        <div class="px-4 sm:px-6 py-3 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>Responde como su docente en el aula.</span>
+          <span class="font-semibold text-areandina-700">Tú eres el/la docente</span>
+        </div>
+
+        <div id="rp-chat-box" class="p-4 sm:p-6 space-y-3.5 h-[360px] sm:h-[400px] overflow-y-auto chat-scroll bg-[#fcfbf8] min-w-0"></div>
+
+        <div id="rp-typing" class="hidden px-5 py-2 bg-amber-50/70 border-t border-amber-100 text-xs font-semibold text-amber-900">
+          Los niños están respondiendo...
+        </div>
+
+        <div class="px-4 sm:px-6 py-2.5 bg-slate-50/80 border-t border-slate-200/70 flex flex-wrap items-center gap-1.5 min-w-0">
+          <span class="text-[11px] font-bold text-slate-400 uppercase mr-1">Sugerencias:</span>
+          <button type="button" onclick="useRoleplaySuggestion('¡Hola! Me agacho a su altura y los miro con calma. Cuéntenme qué está pasando aquí.')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-areandina-50 text-slate-700 hover:text-areandina-800 border border-slate-200 text-[11px] font-medium transition cursor-pointer">
+            Agacharme y escuchar
+          </button>
+          <button type="button" onclick="useRoleplaySuggestion('Entiendo que sienten mucha emoción ahorita, pero vamos a cuidarnos y no lastimarnos.')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-areandina-50 text-slate-700 hover:text-areandina-800 border border-slate-200 text-[11px] font-medium transition cursor-pointer">
+            Validar y poner límite suave
+          </button>
+          <button type="button" onclick="useRoleplaySuggestion('¿Qué les parece si buscamos una idea divertida para que todos puedan jugar?')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-areandina-50 text-slate-700 hover:text-areandina-800 border border-slate-200 text-[11px] font-medium transition cursor-pointer">
+            Proponer acuerdo lúdico
+          </button>
+        </div>
+
+        <form onsubmit="handleRoleplaySend(event)" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2 min-w-0">
+          <input
+            type="text"
+            id="rp-input"
+            autocomplete="off"
+            placeholder="Escribe lo que le dices a los niños..."
+            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-areandina-500 focus:bg-white transition"
+          />
+          <button
+            type="submit"
+            id="btn-send-rp"
+            class="px-4 sm:px-5 py-2.5 rounded-xl bg-areandina-600 hover:bg-areandina-700 text-white font-bold text-xs sm:text-sm shadow-xs transition cursor-pointer shrink-0"
+          >
+            Enviar
+          </button>
+        </form>
+
+        <!-- Botón de finalizar y evaluar en la parte inferior con desplazamiento directo -->
+        <div class="px-3 sm:px-5 py-3 bg-areandina-50/70 border-t border-areandina-200/80 flex flex-wrap items-center justify-between gap-2.5 min-w-0">
+          <span class="text-xs text-slate-600">
+            Cuando termines de conversar, evalúa tu actuación aquí abajo.
+          </span>
+          <button
+            type="button"
+            id="btn-eval-roleplay"
+            onclick="finishAndEvaluateRoleplay()"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-areandina-600 hover:bg-areandina-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer shrink-0"
+          >
+            <span>Finalizar y evaluar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjeta de evaluación detallada (1 a 10 + bien/mal + por qué/mejorar/cambiar) -->
+      <div id="rp-eval-card" class="hidden bg-white rounded-3xl p-5 sm:p-7 border-2 border-areandina-500 shadow-sm space-y-4 min-w-0 animate-fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Evaluación Pedagógica del Juego de Roles</h3>
+            <p id="rp-eval-verdict" class="text-xs sm:text-sm font-bold mt-0.5"></p>
+          </div>
+          <span id="rp-eval-badge" class="px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-areandina-100 text-areandina-800">
+            Calificación: 5 / 10
+          </span>
+        </div>
+        <div id="rp-eval-body" class="text-sm text-slate-700 space-y-3 leading-relaxed break-words"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANEL DE ADMINISTRADOR (DOCENTE0 / DOCENTE1)                        -->
+    <!-- =================================================================== -->
+    <section id="section-admin" class="hidden space-y-5 w-full min-w-0 animate-fade-in">
+      <div class="bg-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-wrap items-center justify-between gap-3 min-w-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="font-display text-lg sm:text-2xl font-extrabold">Panel de Administración Docente</h2>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-areandina-600 text-white">DOCENTE0</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Registros de practicantes, respaldos en PC (.JSON / .CSV) y gestión de escenarios</p>
+        </div>
+        <button
+          type="button"
+          onclick="logoutAdmin()"
+          class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs sm:text-sm font-bold transition cursor-pointer shrink-0"
+        >
+          Cerrar sesión
+        </button>
+      </div>
+
+      <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-1.5 min-w-0">
+        <button type="button" id="adm-tab-records" onclick="switchAdminTab('records')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-areandina-600 text-white transition cursor-pointer">
+          📋 Historial y Respaldo PC
+        </button>
+        <button type="button" id="adm-tab-scenarios" onclick="switchAdminTab('scenarios')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          📚 Situaciones (Modo A)
+        </button>
+        <button type="button" id="adm-tab-roleplays" onclick="switchAdminTab('roleplays')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          🎭 Escenarios de Rol (Modo B)
+        </button>
+      </div>
+
+      <!-- Pestaña 1: registros + respaldos JSON/CSV -->
+      <div id="adm-panel-records" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xs space-y-5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Desempeño Registrado</h3>
+            <p class="text-xs text-slate-500">Guardado local y sincronizable; descarga/carga respaldo .JSON en tu PC o exporta .CSV</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="downloadJsonBackup()" class="px-3 py-2 rounded-xl bg-areandina-50 hover:bg-areandina-100 text-areandina-800 border border-areandina-200 text-xs font-bold transition cursor-pointer">
+              💾 Guardar en PC (.JSON)
+            </button>
+            <label class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer">
+              📂 Cargar PC (.JSON)
+              <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="downloadCsvReport()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition cursor-pointer">
+              📑 Exportar CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="adm-summary-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input
+            type="text"
+            id="adm-search"
+            oninput="renderAdminRecords()"
+            placeholder="Buscar por nombre, situación o respuesta..."
+            class="sm:col-span-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"
+          />
+          <select id="adm-filter-quality" onchange="renderAdminRecords()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold">
+            <option value="all">Todos los resultados</option>
+            <option value="optimal">Bien / Óptimo</option>
+            <option value="partial">Parcial</option>
+            <option value="poor">Mal / Por mejorar</option>
+          </select>
+        </div>
+
+        <div id="adm-records-list" class="space-y-2.5 max-h-[420px] overflow-y-auto chat-scroll pr-1"></div>
+      </div>
+
+      <!-- Pestaña 2: situaciones personalizadas -->
+      <div id="adm-panel-scenarios" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 min-w-0">
+        <form onsubmit="handleAddCustomScenario(event)" class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xs space-y-3.5 min-w-0">
+          <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 border-b border-slate-100 pb-2.5">Nueva Situación (Modo A)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nivel</label>
+              <select id="new-sc-age" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+                <option value="parvulos">Párvulos (2-3 años)</option>
+                <option value="prejardin">Prejardín (3-4 años)</option>
+                <option value="jardin">Jardín / Transición (4-6 años)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Categoría</label>
+              <input type="text" id="new-sc-cat" required placeholder="Ej. Convivencia" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Título</label>
+            <input type="text" id="new-sc-title" required placeholder="Título del caso" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Descripción (tercera persona)</label>
+            <textarea id="new-sc-desc" rows="3" required placeholder="Describe la situación en el aula..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></textarea>
+          </div>
+          <div class="space-y-2">
+            <input type="text" id="new-sc-opt1" required placeholder="Opción 1 (Óptima)" class="w-full px-3 py-2 rounded-xl bg-areandina-50/60 border border-areandina-200 text-xs sm:text-sm" />
+            <input type="text" id="new-sc-fb1" required placeholder="Retroalimentación opción 1" class="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+            <input type="text" id="new-sc-opt2" required placeholder="Opción 2 (Parcial)" class="w-full px-3 py-2 rounded-xl bg-amber-50/60 border border-amber-200 text-xs sm:text-sm" />
+            <input type="text" id="new-sc-fb2" required placeholder="Retroalimentación opción 2" class="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+            <input type="text" id="new-sc-opt3" required placeholder="Opción 3 (Por mejorar)" class="w-full px-3 py-2 rounded-xl bg-rose-50/60 border border-rose-200 text-xs sm:text-sm" />
+            <input type="text" id="new-sc-fb3" required placeholder="Retroalimentación opción 3" class="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-areandina-600 hover:bg-areandina-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+            + Guardar situación
+          </button>
+        </form>
+
+        <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xs flex flex-col max-h-[680px] min-w-0">
+          <h3 class="font-display font-bold text-base text-slate-900 border-b border-slate-100 pb-2.5 mb-3">
+            Situaciones Disponibles (<span id="adm-sc-count">0</span>)
+          </h3>
+          <div id="adm-sc-list" class="space-y-2.5 overflow-y-auto chat-scroll pr-1 flex-1"></div>
+        </div>
+      </div>
+
+      <!-- Pestaña 3: escenarios de juego de roles personalizados -->
+      <div id="adm-panel-roleplays" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 min-w-0">
+        <form onsubmit="handleAddCustomRoleplay(event)" class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xs space-y-3.5 min-w-0">
+          <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 border-b border-slate-100 pb-2.5">Nuevo Escenario de Rol (Modo B)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Título</label>
+              <input type="text" id="new-rp-title" required placeholder="Ej. Cuento compartido" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Edad / Nivel</label>
+              <input type="text" id="new-rp-age" required placeholder="Ej. Jardín (4-5 años)" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nombre(s) de los niños</label>
+            <input type="text" id="new-rp-names" required placeholder="Ej. Laura y Simón" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Contexto del aula</label>
+            <textarea id="new-rp-context" rows="2" required placeholder="Describe qué está ocurriendo..." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Primer mensaje del niño/a</label>
+            <input type="text" id="new-rp-first" required placeholder="(mira el libro) ¡Profe, míralo!" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+            + Guardar escenario de rol
+          </button>
+        </form>
+
+        <div class="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xs flex flex-col max-h-[620px] min-w-0">
+          <h3 class="font-display font-bold text-base text-slate-900 border-b border-slate-100 pb-2.5 mb-3">
+            Escenarios de Rol (<span id="adm-rp-count">0</span>)
+          </h3>
+          <div id="adm-rp-list" class="space-y-2.5 overflow-y-auto chat-scroll pr-1 flex-1"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODALES Y NOTIFICACIONES                                              -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal obligatorio de nombre / cuenta persistente -->
+  <div id="name-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-5 border border-slate-200 animate-fade-in">
+      <div class="space-y-1.5">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-areandina-100 text-areandina-800">
+          Licenciatura en Educación Infantil • Areandina
+        </span>
+        <h2 id="name-modal-title" class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
+          Ingresa tu nombre para comenzar
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Tu nombre quedará guardado en este dispositivo para reconocer tu cuenta cuando vuelvas y registrar tus prácticas en la bitácora.
+        </p>
+      </div>
+
+      <form onsubmit="handleNameSubmit(event)" class="space-y-4">
+        <div>
+          <label for="practitioner-name-input" class="block text-xs font-bold text-slate-700 mb-1">
+            Nombre completo del estudiante o docente
+          </label>
+          <input
+            type="text"
+            id="practitioner-name-input"
+            required
+            autocomplete="name"
+            placeholder="Ej. María Fernanda Gómez"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-areandina-500 focus:bg-white"
+          />
+          <p id="name-modal-error" class="hidden text-xs font-semibold text-rose-600 mt-1.5">
+            Por favor escribe tu nombre antes de continuar.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            id="btn-cancel-name-modal"
+            onclick="closeNameModal()"
+            class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-areandina-600 hover:bg-areandina-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+          >
+            Guardar y continuar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de bitácora -->
+  <div id="history-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-lg text-slate-900">Bitácora de Práctica</h3>
+          <p class="text-xs text-slate-500">Registro de tus decisiones y juegos de roles</p>
+        </div>
+        <button type="button" onclick="toggleHistoryModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <div id="history-modal-list" class="p-5 overflow-y-auto space-y-3 flex-1 bg-slate-50/50 chat-scroll"></div>
+      <div class="px-6 py-3.5 border-t border-slate-200 bg-white flex items-center justify-between gap-2">
+        <button type="button" onclick="openResetConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-rose-700 hover:bg-rose-50 border border-rose-200 transition cursor-pointer">
+          Reiniciar simulación
+        </button>
+        <button type="button" onclick="toggleHistoryModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition cursor-pointer">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación para reiniciar simulación -->
+  <div id="reset-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 animate-fade-in">
+      <h3 class="font-display font-bold text-lg text-slate-900">¿Reiniciar toda la simulación?</h3>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        Empatía, Límites y Aula e Inclusión volverán al <strong>50%</strong>, se borrará la bitácora y la ronda actual, y se cargará una nueva situación al azar.
+      </p>
+      <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-1">
+        <button type="button" onclick="closeResetConfirmModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" onclick="confirmResetSimulation()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+          Sí, reiniciar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de inicio de sesión administrativo -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 border border-slate-200 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-base text-slate-900">Acceso Institucional</h3>
+          <p class="text-xs text-slate-500">Administración Docente Areandina</p>
+        </div>
+        <button type="button" onclick="closeAdminLoginModal()" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <form onsubmit="handleAdminLoginSubmit(event)" class="space-y-3">
+        <div>
+          <label for="adm-user" class="block text-xs font-bold text-slate-700 mb-1">Usuario</label>
+          <input type="text" id="adm-user" autocomplete="off" placeholder="Usuario en mayúsculas" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label for="adm-pass" class="block text-xs font-bold text-slate-700 mb-1">Contraseña</label>
+          <input type="password" id="adm-pass" autocomplete="off" placeholder="Contraseña en mayúsculas" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+        </div>
+        <p id="adm-login-error" class="hidden text-xs font-semibold text-rose-600">
+          Credenciales incorrectas. Verifica usuario y contraseña en mayúsculas.
+        </p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-areandina-600 hover:bg-areandina-700 text-white font-bold text-sm transition cursor-pointer">
+          Ingresar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast de notificación -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none max-w-[calc(100vw-2rem)]">
+    <div class="bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2">
+      <span id="toast-icon">✨</span>
+      <span id="toast-text" class="truncate">Notificación</span>
+    </div>
+  </div>
+
+  <!-- Pie de página con acceso institucional discreto -->
+  <footer class="bg-white border-t border-slate-200/80 py-4 mt-8 w-full max-w-full">
+    <div class="max-w-5xl w-full mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 min-w-0">
+      <p class="truncate">Licenciatura en Educación Infantil • <strong class="text-areandina-700">Areandina</strong></p>
+      <div class="flex flex-wrap items-center gap-3">
+        <span>Primera Infancia (2 a 6 años)</span>
+        <button
+          type="button"
+          onclick="openAdminLoginModal()"
+          class="inline-flex items-center gap-1 text-[11px] text-slate-400/75 hover:text-areandina-700 transition cursor-pointer select-none"
+        >
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Acceso institucional</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. BASES DE DATOS BASE (ESPAÑOL NEUTRO EN MODO A / INFORMAL EN MODO B)
+    // =========================================================================
+    const BASE_SCENARIOS = [
+      {
+        id: 'sc-1',
+        ageGroup: 'prejardin',
+        ageLabel: 'Prejardín (3-4 años)',
+        category: 'Regulación Emocional',
+        moment: 'Actividad en mesa',
+        title: 'Llanto, gritos y lanzamiento de materiales al no querer compartir',
+        description: 'Estás desarrollando una actividad grupal con bloques y uno de los niños comienza a llorar, gritar y tirar los materiales porque no quiere compartir sus juguetes con sus compañeros.',
+        options: [
+          {
+            text: 'Acercarte con calma a su altura, detener con suavidad el lanzamiento de objetos para cuidar al grupo, validar su emoción ("Entiendo que estás molesto porque querías usar esos bloques solo") y ofrecerle un espacio tranquilo antes de acordar turnos.',
+            quality: 'optimal',
+            theory: 'Corregulación Emocional y Disciplina Positiva',
+            feedback: 'Adecuado: primero proteges la seguridad del aula con serenidad, reconoces el malestar del niño sin juzgarlo y luego acompañas acuerdos acordes a su edad.',
+            deltas: { empathy: 12, management: 10, inclusion: 5 }
+          },
+          {
+            text: 'Quitarle todos los juguetes de inmediato y enviarlo solo a una esquina hasta que deje de llorar y pida perdón.',
+            quality: 'poor',
+            theory: 'Acompañamiento Socioemocional',
+            feedback: 'Por mejorar: aislar o exigir disculpas en medio de un desborde emocional suele aumentar la tensión y no enseña cómo manejar la frustración.',
+            deltas: { empathy: -10, management: -6, inclusion: -4 }
+          },
+          {
+            text: 'Entregarle un juguete diferente solo para él en ese instante para que se calle rápido y puedas seguir con los demás.',
+            quality: 'partial',
+            theory: 'Mediación de Conflictos',
+            feedback: 'Parcial: calma el momento de forma rápida, pero si se usa siempre puede reforzar que tirar cosas consigue objetos exclusivos.',
+            deltas: { empathy: 3, management: -3, inclusion: 0 }
+          }
+        ]
+      },
+      {
+        id: 'sc-2',
+        ageGroup: 'parvulos',
+        ageLabel: 'Párvulos (2-3 años)',
+        category: 'Límites y Cuidado',
+        moment: 'Rincón de lectura',
+        title: 'Mordida ante la disputa por un libro ilustrado',
+        description: 'Dos niños de párvulos jalan el mismo cuento al mismo tiempo. Uno de ellos muerde en el brazo al otro, quien rompe en llanto.',
+        options: [
+          {
+            text: 'Consolar primero con afecto al niño mordido y luego hablar con firmeza serena al otro niño: "No se muerde, morder duele. Si quieres el libro, avísame para ayudarte".',
+            quality: 'optimal',
+            theory: 'Límites Respetuosos en Primera Infancia',
+            feedback: 'Adecuado: atiendes el daño inmediato con cuidado y das un límite claro y breve que orienta la comunicación sin gritos.',
+            deltas: { empathy: 10, management: 12, inclusion: 4 }
+          },
+          {
+            text: 'Regañarlo a gritos delante de todo el grupo para que sienta vergüenza y no vuelva a hacerlo.',
+            quality: 'poor',
+            theory: 'Desarrollo Socioemocional Temprano',
+            feedback: 'Por mejorar: los gritos y la humillación asustan al niño y no favorecen la autorregulación en edades tempranas.',
+            deltas: { empathy: -10, management: -8, inclusion: -4 }
+          },
+          {
+            text: 'Guardar el cuento y cambiar de tema sin consolar al niño que recibió la mordida.',
+            quality: 'partial',
+            theory: 'Cuidado y Empatía',
+            feedback: 'Parcial: detiene la disputa, pero es clave brindar consuelo explícito a quien resultó lastimado.',
+            deltas: { empathy: 2, management: -2, inclusion: 0 }
+          }
+        ]
+      },
+      {
+        id: 'sc-3',
+        ageGroup: 'jardin',
+        ageLabel: 'Jardín / Transición (4-6 años)',
+        category: 'Inclusión',
+        moment: 'Ronda musical',
+        title: 'Molestia por el volumen de la música y comentario del grupo',
+        description: 'Durante una actividad de música y movimiento, un niño se tapa los oídos y se aparta. Un compañero dice en voz alta: "Él nunca hace nada, siempre se va".',
+        options: [
+          {
+            text: 'Permitir que el niño regule su espacio o use protección auditiva sin obligarlo, y conversar con el grupo con naturalidad sobre que cada persona tolera los sonidos de manera distinta.',
+            quality: 'optimal',
+            theory: 'Diseño Universal para el Aprendizaje e Inclusión',
+            feedback: 'Adecuado: respetas la necesidad sensorial del niño y aprovechas el momento para construir empatía y respeto en el grupo.',
+            deltas: { empathy: 10, management: 6, inclusion: 14 }
+          },
+          {
+            text: 'Tomarlo del brazo y obligarlo a entrar al círculo para que se acostumbre.',
+            quality: 'poor',
+            theory: 'Ajustes Razonables',
+            feedback: 'Por mejorar: forzar la participación ante una incomodidad sensorial puede generar mayor angustia y rechazo.',
+            deltas: { empathy: -8, management: -4, inclusion: -10 }
+          },
+          {
+            text: 'No decir nada sobre el comentario del compañero y dejar que el niño siga apartado sin revisar cómo está.',
+            quality: 'partial',
+            theory: 'Convivencia Escolar',
+            feedback: 'Parcial: conviene mediar brevemente el comentario del grupo para fortalecer la inclusión.',
+            deltas: { empathy: 2, management: 0, inclusion: -3 }
+          }
+        ]
+      },
+      {
+        id: 'sc-4',
+        ageGroup: 'prejardin',
+        ageLabel: 'Prejardín (3-4 años)',
+        category: 'Transiciones',
+        moment: 'Cambio de actividad hacia el almuerzo',
+        title: 'Negativa a recoger los materiales de construcción',
+        description: 'Llega la hora de lavar manos para almorzar, pero varios niños continúan armando una estructura y no quieren guardar los materiales.',
+        options: [
+          {
+            text: 'Anticipar el cierre con una canción de transición, validar su construcción y proponer guardar juntos como un juego de equipo.',
+            quality: 'optimal',
+            theory: 'Rutinas y Juego en Primera Infancia',
+            feedback: 'Adecuado: las transiciones lúdicas y previsibles facilitan la cooperación sin convertir la rutina en una lucha.',
+            deltas: { empathy: 8, management: 13, inclusion: 5 }
+          },
+          {
+            text: 'Amenazar con dejar sin almuerzo o sin postre a quien no guarde en cinco segundos.',
+            quality: 'poor',
+            theory: 'Disciplina Positiva y Cuidado',
+            feedback: 'Por mejorar: condicionar la alimentación como castigo no es una práctica pedagógica adecuada.',
+            deltas: { empathy: -8, management: -6, inclusion: -2 }
+          },
+          {
+            text: 'Recoger tú solo todo deprisa sin invitar a los niños a participar.',
+            quality: 'partial',
+            theory: 'Autonomía Infantil',
+            feedback: 'Parcial: resuelve el tiempo, aunque involucrar a los niños fomenta hábitos de cuidado compartido.',
+            deltas: { empathy: 2, management: -3, inclusion: 0 }
+          }
+        ]
+      },
+      {
+        id: 'sc-5',
+        ageGroup: 'jardin',
+        ageLabel: 'Jardín / Transición (4-6 años)',
+        category: 'Autoestima y Frustración',
+        moment: 'Taller de dibujo',
+        title: 'Frustración al ver que su dibujo no queda como esperaba',
+        description: 'Una niña de 5 años arruga su hoja con rabia y dice que no sabe dibujar y que todo le sale mal.',
+        options: [
+          {
+            text: 'Acompañarla con calidez, normalizar que equivocarse hace parte de aprender y animarla a explorar de nuevo sin exigir perfección.',
+            quality: 'optimal',
+            theory: 'Mentalidad de Crecimiento',
+            feedback: 'Adecuado: validas su frustración y fortaleces su confianza para seguir intentando a su propio ritmo.',
+            deltas: { empathy: 12, management: 6, inclusion: 6 }
+          },
+          {
+            text: 'Hacerle tú el dibujo completo para que quede bonito y no llore.',
+            quality: 'partial',
+            theory: 'Autonomía y Autoeficacia',
+            feedback: 'Parcial: alivia el momento, pero acompañar su propio intento fortalece más su seguridad.',
+            deltas: { empathy: 4, management: 0, inclusion: 0 }
+          },
+          {
+            text: 'Decirle que por romper la hoja no recibirá otra.',
+            quality: 'poor',
+            theory: 'Regulación Emocional',
+            feedback: 'Por mejorar: un castigo punitivo frente a la frustración suele profundizar el bloqueo emocional.',
+            deltas: { empathy: -9, management: -4, inclusion: -4 }
+          }
+        ]
+      }
+    ];
+
+    const BASE_ROLEPLAYS = [
+      {
+        id: 'rp-1',
+        title: 'Mateo y Sofi disputan la plastilina',
+        ageLabel: 'Prejardín (4 años)',
+        context: 'En la mesa de arte, Mateo (4 años) y Sofi (4 años) jalan la misma bola de plastilina verde y empiezan a discutir.',
+        participants: ['Mateo (4 años)', 'Sofi (4 años)'],
+        openingLines: [
+          { sender: 'Mateo (4 años)', text: '(jala la plastilina) ¡Nooo, es mía! ¡Yo iba a hacer un cocodrilo grandote!' },
+          { sender: 'Sofi (4 años)', text: '(tira del otro lado) ¡Mentira, Mateo! ¡Yo la pedí primero para hacer una tortuga! ¡Profe, dile!' }
+        ],
+        systemPrompt: 'Eres una simulación para estudiantes de Licenciatura en Educación Infantil. Interpretas a Mateo y Sofi, dos niños de 4 años en una mesa de arte que discuten por una plastilina verde. Habla en español informal y natural de niños de 4 años, con acciones breves entre paréntesis. Si el docente es amable, escucha y propone acuerdos o compartir, ceden poco a poco. Si el docente grita, insulta o es agresivo, se asustan o se ponen tristes.'
+      },
+      {
+        id: 'rp-2',
+        title: 'Valeria escondida bajo una mesa',
+        ageLabel: 'Jardín (5 años)',
+        context: 'Valeria (5 años) se metió debajo de una mesa del rincón de lectura y está llorando bajito porque siente que no la dejaron jugar.',
+        participants: ['Valeria (5 años)'],
+        openingLines: [
+          { sender: 'Valeria (5 años)', text: '(se abraza las rodillas bajo la mesa y sorbe la nariz) No quiero salir... nadie me quiso dejar jugar...' }
+        ],
+        systemPrompt: 'Eres una simulación para estudiantes de Licenciatura en Educación Infantil. Interpretas a Valeria, una niña de 5 años escondida debajo de una mesa porque se sintió excluida. Habla con lenguaje sencillo, tierno e informal de niña de 5 años, con gestos entre paréntesis. Responde con confianza gradual si el docente es cálido y respetuoso, o con más miedo/tristeza si es brusco o grosero.'
+      },
+      {
+        id: 'rp-3',
+        title: 'Lucas no quiere guardar los bloques',
+        ageLabel: 'Párvulos (3 años)',
+        context: 'Es hora de recoger los bloques de madera para pasar a merendar, pero Lucas (3 años) se tira al piso y dice que no quiere guardar.',
+        participants: ['Lucas (3 años)'],
+        openingLines: [
+          { sender: 'Lucas (3 años)', text: '(se tira al piso y patalea suave) ¡No quiero guardar! ¡Mi torre no se guarda, profe!' }
+        ],
+        systemPrompt: 'Eres una simulación para estudiantes de Licenciatura en Educación Infantil. Interpretas a Lucas, un niño de 3 años que no quiere recoger los bloques de madera. Habla con frases cortas e informales de un niño de 3 años, con acciones entre paréntesis. Reacciona de forma realista al trato del docente.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO DE LA APLICACIÓN Y ALMACENAMIENTO MULTICAPA
+    // =========================================================================
+    const USER_STORAGE_KEY = 'areandina_practitioner_account_v1';
+    const PROGRESS_STORAGE_KEY = 'areandina_sim_progress_v1';
+    const RECORDS_STORAGE_KEY = 'areandina_admin_records_v1';
+    const CUSTOM_STORAGE_KEY = 'areandina_custom_items_v1';
+
+    let SCENARIOS = [...BASE_SCENARIOS];
+    let ROLEPLAYS = [...BASE_ROLEPLAYS];
+
+    const state = {
+      userName: '',
+      sessionId: 'SES-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
+      stats: { empathy: 50, management: 50, inclusion: 50 },
+      history: [],
+      records: [],
+      customScenarios: [],
+      customRoleplays: [],
+      ageFilter: 'all',
+      currentScenarioId: null,
+      roundProgress: [],
+      answeredCurrent: false,
+      activeRoleplay: null,
+      roleplayMessages: [],
+      isAdminLoggedIn: false,
+      canCloseNameModal: false
+    };
+
+    const cloudHook = {
+      saveRecord: null,
+      saveCustom: null
+    };
+
+    function clampStat(n) {
+      return Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function cleanMarkdownArtifacts(str) {
+      return String(str || '')
+        .replace(/\*\*/g, '')
+        .replace(/^\s*[-*]\s+/gm, '')
+        .trim();
+    }
+
+    function showToast(msg, icon = '✨') {
+      try {
+        const box = document.getElementById('toast-box');
+        document.getElementById('toast-text').textContent = msg;
+        document.getElementById('toast-icon').textContent = icon;
+        box.classList.remove('translate-y-20', 'opacity-0');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          box.classList.add('translate-y-20', 'opacity-0');
+        }, 2800);
+      } catch (e) {}
+    }
+
+    function syncDatabases() {
+      SCENARIOS = [...BASE_SCENARIOS, ...state.customScenarios];
+      ROLEPLAYS = [...BASE_ROLEPLAYS, ...state.customRoleplays];
+    }
+
+    function renderUserBadge() {
+      const badge = document.getElementById('active-user-badge');
+      if (badge) {
+        badge.textContent = state.userName || 'Practicante';
+      }
+    }
+
+    // Guarda el nombre en 4 capas: localStorage, cookie de 5 años, sessionStorage y window.name
+    function saveUserAccount(name) {
+      const clean = String(name || '').trim();
+      state.userName = clean;
+      try {
+        localStorage.setItem(USER_STORAGE_KEY, clean);
+      } catch (e) {}
+      try {
+        sessionStorage.setItem(USER_STORAGE_KEY, clean);
+      } catch (e) {}
+      try {
+        const encoded = encodeURIComponent(clean);
+        const maxAge = 60 * 60 * 24 * 365 * 5;
+        document.cookie = USER_STORAGE_KEY + '=' + encoded + '; max-age=' + maxAge + '; path=/; SameSite=Lax';
+      } catch (e) {}
+      try {
+        window.name = 'AREANDINA_USER:' + encodeURIComponent(clean);
+      } catch (e) {}
+      renderUserBadge();
+    }
+
+    function loadUserAccount() {
+      let found = '';
+      try {
+        found = (localStorage.getItem(USER_STORAGE_KEY) || '').trim();
+      } catch (e) {}
+      if (!found) {
+        try {
+          const cookies = String(document.cookie || '').split(';');
+          for (let i = 0; i < cookies.length; i++) {
+            const part = cookies[i].trim();
+            if (part.indexOf(USER_STORAGE_KEY + '=') === 0) {
+              found = decodeURIComponent(part.slice((USER_STORAGE_KEY + '=').length)).trim();
+              break;
+            }
+          }
+        } catch (e) {}
+      }
+      if (!found) {
+        try {
+          found = (sessionStorage.getItem(USER_STORAGE_KEY) || '').trim();
+        } catch (e) {}
+      }
+      if (!found && typeof window.name === 'string' && window.name.startsWith('AREANDINA_USER:')) {
+        try {
+          found = decodeURIComponent(window.name.slice('AREANDINA_USER:'.length)).trim();
+        } catch (e) {}
+      }
+      if (found) {
+        saveUserAccount(found);
+      } else {
+        state.userName = '';
+        renderUserBadge();
+      }
+    }
+
+    function saveProgressLocal() {
+      try {
+        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify({
+          stats: state.stats,
+          history: state.history
+        }));
+      } catch (e) {}
+    }
+
+    function saveRecordsLocal() {
+      try {
+        localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(state.records));
+      } catch (e) {}
+    }
+
+    function saveCustomLocal() {
+      const payload = {
+        customScenarios: state.customScenarios,
+        customRoleplays: state.customRoleplays
+      };
+      try {
+        localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+      syncDatabases();
+      if (typeof cloudHook.saveCustom === 'function') {
+        cloudHook.saveCustom(payload);
+      }
+    }
+
+    function loadAllLocalData() {
+      loadUserAccount();
+      try {
+        const pRaw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+        if (pRaw) {
+          const p = JSON.parse(pRaw);
+          if (p && p.stats) {
+            state.stats = {
+              empathy: clampStat(p.stats.empathy ?? 50),
+              management: clampStat(p.stats.management ?? 50),
+              inclusion: clampStat(p.stats.inclusion ?? 50)
+            };
+          }
+          if (p && Array.isArray(p.history)) state.history = p.history;
+        }
+      } catch (e) {}
+
+      try {
+        const rRaw = localStorage.getItem(RECORDS_STORAGE_KEY);
+        if (rRaw) {
+          const r = JSON.parse(rRaw);
+          if (Array.isArray(r)) state.records = r;
+        }
+      } catch (e) {}
+
+      try {
+        const cRaw = localStorage.getItem(CUSTOM_STORAGE_KEY);
+        if (cRaw) {
+          const c = JSON.parse(cRaw);
+          if (c && Array.isArray(c.customScenarios)) state.customScenarios = c.customScenarios;
+          if (c && Array.isArray(c.customRoleplays)) state.customRoleplays = c.customRoleplays;
+        }
+      } catch (e) {}
+
+      syncDatabases();
+    }
+
+    function updateMetricsUI() {
+      const { empathy, management, inclusion } = state.stats;
+      document.getElementById('stat-empathy-val').textContent = empathy + '%';
+      document.getElementById('stat-empathy-bar').style.width = empathy + '%';
+      document.getElementById('stat-management-val').textContent = management + '%';
+      document.getElementById('stat-management-bar').style.width = management + '%';
+      document.getElementById('stat-inclusion-val').textContent = inclusion + '%';
+      document.getElementById('stat-inclusion-bar').style.width = inclusion + '%';
+      document.getElementById('header-history-count').textContent = String(state.history.length);
+    }
+
+    function recordAttempt({ mode, title, quality, choice }) {
+      const now = new Date();
+      const dateLabel = now.toLocaleString('es-CO', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      const practitioner = state.userName || ('Sesión ' + state.sessionId);
+
+      const historyEntry = {
+        date: now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }),
+        mode,
+        title,
+        quality,
+        choice
+      };
+      state.history.unshift(historyEntry);
+      saveProgressLocal();
+      updateMetricsUI();
+
+      const adminRecord = {
+        id: 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        timestamp: now.toISOString(),
+        dateLabel,
+        practitioner,
+        sessionId: state.sessionId,
+        mode,
+        title,
+        quality,
+        choice,
+        statsAfter: { ...state.stats }
+      };
+      state.records.unshift(adminRecord);
+      saveRecordsLocal();
+
+      if (typeof cloudHook.saveRecord === 'function') {
+        cloudHook.saveRecord(adminRecord);
+      }
+      if (state.isAdminLoggedIn) {
+        renderAdminRecords();
+      }
+    }
+
+    // =========================================================================
+    // 3. MODAL OBLIGATORIO DE NOMBRE Y CUENTA PERSISTENTE
+    // =========================================================================
+    function openNameModal(allowCancel) {
+      state.canCloseNameModal = Boolean(allowCancel);
+      const modal = document.getElementById('name-modal');
+      const input = document.getElementById('practitioner-name-input');
+      const cancelBtn = document.getElementById('btn-cancel-name-modal');
+      const titleEl = document.getElementById('name-modal-title');
+      document.getElementById('name-modal-error').classList.add('hidden');
+
+      input.value = allowCancel ? (state.userName || '') : '';
+      titleEl.textContent = allowCancel ? 'Cambiar nombre de practicante' : 'Ingresa tu nombre para comenzar';
+      cancelBtn.classList.toggle('hidden', !allowCancel);
+      modal.classList.remove('hidden');
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function closeNameModal() {
+      if (!state.canCloseNameModal && !state.userName) return;
+      document.getElementById('name-modal').classList.add('hidden');
+    }
+
+    function handleNameSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('practitioner-name-input');
+      const err = document.getElementById('name-modal-error');
+      const val = (input.value || '').trim();
+      if (!val) {
+        err.classList.remove('hidden');
+        input.focus();
+        return;
+      }
+      err.classList.add('hidden');
+      saveUserAccount(val);
+      document.getElementById('name-modal').classList.add('hidden');
+      showToast('¡Bienvenido/a, ' + val + '!', '👋');
+    }
+
+    // =========================================================================
+    // 4. BITÁCORA Y REINICIO DE SIMULACIÓN
+    // =========================================================================
+    function toggleHistoryModal() {
+      const modal = document.getElementById('history-modal');
+      const opening = modal.classList.contains('hidden');
+      if (opening) {
+        renderHistoryList();
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function renderHistoryList() {
+      const list = document.getElementById('history-modal-list');
+      if (!state.history.length) {
+        list.innerHTML = '<p class="text-xs sm:text-sm text-slate-400 text-center py-8">Aún no has registrado actividades en esta simulación.</p>';
+        return;
+      }
+      list.innerHTML = state.history.map(item => {
+        const badgeClass = item.quality === 'optimal'
+          ? 'bg-areandina-100 text-areandina-800'
+          : (item.quality === 'partial' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+        const label = item.quality === 'optimal' ? 'Bien' : (item.quality === 'partial' ? 'Parcial' : 'Por mejorar');
+        return `
+          <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80 space-y-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+              <span class="text-slate-400 uppercase">${escapeHtml(item.mode)} • ${escapeHtml(item.date)}</span>
+              <span class="px-2 py-0.5 rounded-md ${badgeClass}">${label}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900 break-words">${escapeHtml(item.title)}</div>
+            <p class="text-xs text-slate-600 break-words">"${escapeHtml(item.choice)}"</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openResetConfirmModal() {
+      document.getElementById('reset-confirm-modal').classList.remove('hidden');
+    }
+
+    function closeResetConfirmModal() {
+      document.getElementById('reset-confirm-modal').classList.add('hidden');
+    }
+
+    function confirmResetSimulation() {
+      closeResetConfirmModal();
+      document.getElementById('history-modal').classList.add('hidden');
+      state.stats = { empathy: 50, management: 50, inclusion: 50 };
+      state.history = [];
+      state.roundProgress = [];
+      state.answeredCurrent = false;
+      state.activeRoleplay = null;
+      state.roleplayMessages = [];
+      saveProgressLocal();
+      updateMetricsUI();
+      renderHistoryList();
+      loadRandomScenario();
+      if (!document.getElementById('section-roleplay').classList.contains('hidden')) {
+        startRandomRoleplay();
+      }
+      showToast('Simulación reiniciada al 50% y nueva situación cargada', '🔄');
+    }
+
+    // =========================================================================
+    // 5. NAVEGACIÓN ENTRE MODOS
+    // =========================================================================
+    function switchMode(mode) {
+      const secQuiz = document.getElementById('section-quiz');
+      const secRp = document.getElementById('section-roleplay');
+      const secAdm = document.getElementById('section-admin');
+      const switcher = document.getElementById('mode-switcher');
+      const btnQuiz = document.getElementById('btn-mode-quiz');
+      const btnRp = document.getElementById('btn-mode-roleplay');
+
+      if (mode === 'admin') {
+        if (!state.isAdminLoggedIn) {
+          openAdminLoginModal();
+          return;
+        }
+        secQuiz.classList.add('hidden');
+        secRp.classList.add('hidden');
+        switcher.classList.add('hidden');
+        secAdm.classList.remove('hidden');
+        renderAdminRecords();
+        renderAdminLists();
+        return;
+      }
+
+      secAdm.classList.add('hidden');
+      switcher.classList.remove('hidden');
+
+      if (mode === 'quiz') {
+        secQuiz.classList.remove('hidden');
+        secRp.classList.add('hidden');
+        btnQuiz.className = 'w-full py-3 px-4 rounded-xl text-sm font-bold transition-all bg-areandina-600 text-white shadow-xs cursor-pointer text-center';
+        btnRp.className = 'w-full py-3 px-4 rounded-xl text-sm font-bold transition-all text-slate-700 hover:bg-slate-100 cursor-pointer text-center';
+        if (!state.currentScenarioId) loadRandomScenario();
+      } else {
+        secQuiz.classList.add('hidden');
+        secRp.classList.remove('hidden');
+        btnRp.className = 'w-full py-3 px-4 rounded-xl text-sm font-bold transition-all bg-areandina-600 text-white shadow-xs cursor-pointer text-center';
+        btnQuiz.className = 'w-full py-3 px-4 rounded-xl text-sm font-bold transition-all text-slate-700 hover:bg-slate-100 cursor-pointer text-center';
+        if (!state.activeRoleplay) startRandomRoleplay();
+      }
+    }
+
+    // =========================================================================
+    // 6. MODO A: SIMULADOR DE DECISIONES
+    // =========================================================================
+    function setAgeFilter(filter) {
+      state.ageFilter = filter;
+      document.querySelectorAll('.age-btn').forEach(btn => {
+        const active = btn.dataset.age === filter;
+        btn.className = active
+          ? 'age-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-areandina-100 text-areandina-800 border border-areandina-300 transition cursor-pointer'
+          : 'age-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 border border-transparent transition cursor-pointer';
+      });
+      loadRandomScenario();
+    }
+
+    function renderQuizRoundDots() {
+      const box = document.getElementById('quiz-round-dots');
+      box.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const dot = document.createElement('span');
+        const st = state.roundProgress[i];
+        let cls = 'bg-slate-200';
+        if (st === 'optimal') cls = 'bg-areandina-600';
+        else if (st === 'partial') cls = 'bg-amber-400';
+        else if (st === 'poor') cls = 'bg-rose-500';
+        else if (i === state.roundProgress.length) cls = 'bg-areandina-300 ring-2 ring-areandina-500/30';
+        dot.className = 'w-3 h-3 rounded-full transition-all ' + cls;
+        box.appendChild(dot);
+      }
+    }
+
+    function loadRandomScenario() {
+      document.getElementById('quiz-card').classList.remove('hidden');
+      document.getElementById('quiz-summary').classList.add('hidden');
+
+      let pool = state.ageFilter === 'all'
+        ? SCENARIOS
+        : SCENARIOS.filter(s => s.ageGroup === state.ageFilter);
+      if (!pool.length) pool = SCENARIOS;
+
+      const candidates = pool.filter(s => s.id !== state.currentScenarioId);
+      const chosen = candidates.length
+        ? candidates[Math.floor(Math.random() * candidates.length)]
+        : pool[0];
+
+      state.currentScenarioId = chosen.id;
+      state.answeredCurrent = false;
+
+      document.getElementById('quiz-category').textContent = chosen.category;
+      document.getElementById('quiz-age-label').textContent = chosen.ageLabel;
+      document.getElementById('quiz-moment').textContent = chosen.moment;
+      document.getElementById('quiz-title').textContent = chosen.title;
+      document.getElementById('quiz-description').textContent = chosen.description;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+
+      const optsBox = document.getElementById('quiz-options');
+      optsBox.innerHTML = '';
+
+      const shuffled = chosen.options.slice().sort(() => Math.random() - 0.5);
+      const letters = ['A', 'B', 'C'];
+
+      shuffled.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-opt-btn w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-areandina-500 hover:bg-areandina-50/40 transition-all flex items-start gap-3.5 group cursor-pointer min-w-0';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-areandina-600 group-hover:text-white text-slate-700 font-display font-bold text-sm flex items-center justify-center shrink-0 transition">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-base text-slate-700 group-hover:text-slate-900 leading-relaxed break-words min-w-0">
+            ${escapeHtml(opt.text)}
+          </span>
+        `;
+        btn.addEventListener('click', () => onSelectQuizOption(btn, opt, chosen));
+        optsBox.appendChild(btn);
+      });
+
+      renderQuizRoundDots();
+    }
+
+    function onSelectQuizOption(selectedBtn, opt, scenario) {
+      if (state.answeredCurrent) return;
+      state.answeredCurrent = true;
+
+      document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:border-areandina-500', 'hover:bg-areandina-50/40', 'cursor-pointer');
+        b.classList.add('opacity-60');
+      });
+
+      selectedBtn.classList.remove('opacity-60', 'border-slate-200');
+      if (opt.quality === 'optimal') {
+        selectedBtn.classList.add('border-areandina-600', 'bg-areandina-50/70');
+      } else if (opt.quality === 'partial') {
+        selectedBtn.classList.add('border-amber-500', 'bg-amber-50/70');
+      } else {
+        selectedBtn.classList.add('border-rose-500', 'bg-rose-50/70');
+      }
+
+      state.stats.empathy = clampStat(state.stats.empathy + opt.deltas.empathy);
+      state.stats.management = clampStat(state.stats.management + opt.deltas.management);
+      state.stats.inclusion = clampStat(state.stats.inclusion + opt.deltas.inclusion);
+
+      state.roundProgress.push(opt.quality);
+      recordAttempt({
+        mode: 'Simulador de Decisiones',
+        title: scenario.title,
+        quality: opt.quality,
+        choice: opt.text
+      });
+      renderQuizRoundDots();
+
+      const fb = document.getElementById('quiz-feedback');
+      const icon = document.getElementById('quiz-fb-icon');
+      const title = document.getElementById('quiz-fb-title');
+      const theory = document.getElementById('quiz-fb-theory');
+      const body = document.getElementById('quiz-fb-text');
+      const deltasBox = document.getElementById('quiz-fb-deltas');
+
+      fb.className = 'rounded-2xl p-5 sm:p-6 border-2 space-y-4 min-w-0 animate-fade-in';
+      if (opt.quality === 'optimal') {
+        fb.classList.add('bg-areandina-50/80', 'border-areandina-500', 'text-areandina-950');
+        icon.className = 'w-9 h-9 rounded-xl bg-areandina-600 text-white flex items-center justify-center font-bold text-sm shrink-0';
+        icon.textContent = '✓';
+        title.textContent = 'Intervención Pedagógica Adecuada';
+      } else if (opt.quality === 'partial') {
+        fb.classList.add('bg-amber-50/90', 'border-amber-400', 'text-amber-950');
+        icon.className = 'w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0';
+        icon.textContent = '!';
+        title.textContent = 'Intervención Parcial';
+      } else {
+        fb.classList.add('bg-rose-50/90', 'border-rose-400', 'text-rose-950');
+        icon.className = 'w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold text-sm shrink-0';
+        icon.textContent = '✕';
+        title.textContent = 'Por Mejorar en el Aula';
+      }
+
+      theory.textContent = 'Enfoque: ' + opt.theory;
+      body.textContent = opt.feedback;
+
+      deltasBox.innerHTML = '';
+      [
+        { lbl: 'Empatía', val: opt.deltas.empathy },
+        { lbl: 'Aula', val: opt.deltas.management },
+        { lbl: 'Inclusión', val: opt.deltas.inclusion }
+      ].forEach(d => {
+        if (d.val !== 0) {
+          const sign = d.val > 0 ? '+' : '';
+          const cls = d.val > 0
+            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+            : 'bg-rose-100 text-rose-800 border-rose-200';
+          deltasBox.innerHTML += `<span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${cls}">${sign}${d.val}% ${d.lbl}</span>`;
+        }
+      });
+
+      document.getElementById('btn-next-quiz').textContent =
+        state.roundProgress.length >= 5 ? 'Ver resumen de ronda' : 'Siguiente situación';
+
+      fb.classList.remove('hidden');
+      fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function handleNextQuizStep() {
+      if (state.roundProgress.length >= 5) {
+        showQuizRoundSummary();
+      } else {
+        loadRandomScenario();
+      }
+    }
+
+    function showQuizRoundSummary() {
+      document.getElementById('quiz-card').classList.add('hidden');
+      const sumCard = document.getElementById('quiz-summary');
+      sumCard.classList.remove('hidden');
+
+      const optCount = state.roundProgress.filter(q => q === 'optimal').length;
+      const partCount = state.roundProgress.filter(q => q === 'partial').length;
+      const poorCount = state.roundProgress.filter(q => q === 'poor').length;
+
+      document.getElementById('quiz-summary-text').textContent =
+        'Completaste las 5 situaciones de esta ronda. Revisa tus resultados y continúa fortaleciendo tu práctica pedagógica.';
+
+      document.getElementById('quiz-summary-grid').innerHTML = `
+        <div class="p-4 rounded-2xl bg-areandina-50 border border-areandina-200">
+          <div class="text-2xl font-extrabold text-areandina-700">${optCount}/5</div>
+          <div class="text-xs font-bold text-areandina-900 mt-1">Adecuadas</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+          <div class="text-2xl font-extrabold text-amber-600">${partCount}/5</div>
+          <div class="text-xs font-bold text-amber-900 mt-1">Parciales</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200">
+          <div class="text-2xl font-extrabold text-slate-700">${poorCount}/5</div>
+          <div class="text-xs font-bold text-slate-600 mt-1">Por mejorar</div>
+        </div>
+      `;
+    }
+
+    function startNewQuizRound() {
+      state.roundProgress = [];
+      loadRandomScenario();
+    }
+
+    // =========================================================================
+    // 7. MODO B: JUEGO DE ROLES CON NIÑOS Y EVALUACIÓN HONESTA (1 A 10)
+    // =========================================================================
+    function startRandomRoleplay() {
+      const currentId = state.activeRoleplay ? state.activeRoleplay.id : null;
+      const candidates = ROLEPLAYS.filter(r => r.id !== currentId);
+      const chosen = candidates.length
+        ? candidates[Math.floor(Math.random() * candidates.length)]
+        : ROLEPLAYS[0];
+
+      state.activeRoleplay = chosen;
+      state.roleplayMessages = [];
+
+      document.getElementById('rp-age-badge').textContent = chosen.ageLabel;
+      document.getElementById('rp-title').textContent = chosen.title;
+      document.getElementById('rp-context').textContent = chosen.context;
+      document.getElementById('rp-eval-card').classList.add('hidden');
+
+      const partBox = document.getElementById('rp-participants');
+      partBox.innerHTML = '<span class="text-xs font-bold text-slate-400 uppercase mr-1">Niños:</span>';
+      (chosen.participants || []).forEach(p => {
+        partBox.innerHTML += `<span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">${escapeHtml(cleanMarkdownArtifacts(p))}</span>`;
+      });
+
+      const chatBox = document.getElementById('rp-chat-box');
+      chatBox.innerHTML = '';
+
+      (chosen.openingLines || []).forEach(line => {
+        const s = cleanMarkdownArtifacts(line.sender);
+        const t = cleanMarkdownArtifacts(line.text);
+        appendRoleplayBubble('child', s, t);
+        state.roleplayMessages.push({ role: 'model', sender: s, text: t });
+      });
+
+      const input = document.getElementById('rp-input');
+      input.value = '';
+    }
+
+    function formatRoleplayText(text) {
+      const cleaned = cleanMarkdownArtifacts(text);
+      return escapeHtml(cleaned).replace(/\*?\(([^)]+)\)\*?/g, '<em class="text-slate-500 font-normal">($1)</em>');
+    }
+
+    function appendRoleplayBubble(who, sender, text) {
+      const chatBox = document.getElementById('rp-chat-box');
+      const wrap = document.createElement('div');
+      wrap.className = 'flex flex-col ' + (who === 'teacher' ? 'items-end' : 'items-start') + ' min-w-0 animate-fade-in';
+      const cleanSender = cleanMarkdownArtifacts(sender);
+      const cleanText = cleanMarkdownArtifacts(text);
+
+      if (who === 'teacher') {
+        wrap.innerHTML = `
+          <span class="text-[11px] font-bold text-areandina-700 mb-1 px-1">Tú (Docente)</span>
+          <div class="max-w-[88%] sm:max-w-[76%] px-4 py-2.5 rounded-2xl bg-areandina-600 text-white text-sm leading-relaxed break-words">
+            ${formatRoleplayText(cleanText)}
+          </div>
+        `;
+      } else {
+        wrap.innerHTML = `
+          <span class="text-[11px] font-bold text-amber-800 mb-1 px-1">${escapeHtml(cleanSender)}</span>
+          <div class="max-w-[88%] sm:max-w-[76%] px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-800 text-sm leading-relaxed break-words shadow-2xs">
+            ${formatRoleplayText(cleanText)}
+          </div>
+        `;
+      }
+
+      chatBox.appendChild(wrap);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function useRoleplaySuggestion(text) {
+      const input = document.getElementById('rp-input');
+      input.value = text;
+      input.focus();
+    }
+
+    // Detector de lenguaje vulgar, insultos o maltrato verbal hacia los niños
+    function detectAbusiveOrHarshLanguage(text) {
+      const lower = String(text || '').toLowerCase();
+      const patterns = [
+        /\b(monda|mondá|gonorrea|hp|hijueputa|hpta|malparid|carechimba|chimba|mierda|estupid|estúpid|idiota|imbecil|imbécil|bruto|burro|inutil|inútil|basura|porqueria|porquería|asco|verga|culo|pendej|cabron|cabrón|zorra|perra|babos|tarad)\b/i,
+        /\b(te voy a pegar|te pego|te doy duro|te parto|te reviento|te callo|callate|cállate|callate ya|no me importa|que te jodan|vete a la|largo de aqui|largo de aquí)\b/i
+      ];
+      return patterns.some(rx => rx.test(lower));
+    }
+
+    function generateLocalChildReply(scenario, teacherMsg) {
+      const isAbusive = detectAbusiveOrHarshLanguage(teacherMsg);
+      const lower = String(teacherMsg || '').toLowerCase();
+      const gentle = /(calma|tranquil|entiendo|siento|ayud|juntos|turnos|compart|jugar|idea|bonit|mir|escuch|pasito|cuidado|cariñ|acuerdo)/i.test(lower);
+      const harsh = isAbusive || /(grit|castig|calla|no llores|tonto|malo|obedece|ya basta|fuera)/i.test(lower);
+
+      if (scenario.id === 'rp-1') {
+        if (isAbusive) {
+          return [
+            { sender: 'Mateo (4 años)', text: '(abre mucho los ojos, suelta la plastilina de golpe y se queda quieto) ¡Ay, profe...! (se le aguantan los ojos y retrocede)' },
+            { sender: 'Sofi (4 años)', text: '(se abraza a sí misma con miedo y mira hacia el piso) Profe... yo ya no quiero la plastilina...' }
+          ];
+        }
+        if (harsh) {
+          return [
+            { sender: 'Mateo (4 años)', text: '(aprieta la plastilina) ¡No me grites, profe! ¡Yo la tenía primero!' },
+            { sender: 'Sofi (4 años)', text: '(le salen lagrimitas) ¡Ay, ya no quiero jugar nada!' }
+          ];
+        }
+        if (gentle) {
+          return [
+            { sender: 'Mateo (4 años)', text: '(baja la plastilina un poquito y te mira) Bueno... ¿y si la partimos en dos y yo hago mi cocodrilo?' },
+            { sender: 'Sofi (4 años)', text: '(se limpia la nariz y asiente) ¡Síí! Yo hago mi tortuga con el otro pedacito, profe.' }
+          ];
+        }
+        return [
+          { sender: 'Mateo (4 años)', text: '(mira la plastilina dudando) Profe, ¿pero quién empieza primero?' }
+        ];
+      }
+
+      if (scenario.id === 'rp-2') {
+        if (isAbusive || harsh) {
+          return [
+            { sender: 'Valeria (5 años)', text: '(se pega más al fondo debajo de la mesa y se tapa los oídos) No quiero salir... me da miedo...' }
+          ];
+        }
+        if (gentle) {
+          return [
+            { sender: 'Valeria (5 años)', text: '(asoma la cabeza despacio) ¿Me ayudas a guardar solo este cuento y luego vamos juntos?' }
+          ];
+        }
+        return [
+          { sender: 'Valeria (5 años)', text: '(mira desde abajo) Es que no me dejaron jugar, profe...' }
+        ];
+      }
+
+      const defName = cleanMarkdownArtifacts((scenario.participants && scenario.participants[0]) || 'Niño/a');
+      if (isAbusive || harsh) {
+        return [{ sender: defName, text: '(se queda callado de golpe y baja la mirada) ... (mira al suelo)' }];
+      }
+      if (gentle) {
+        return [{ sender: defName, text: '(respira calmado y te mira) Bueno, profe... ¿cómo lo hacemos?' }];
+      }
+      return [{ sender: defName, text: '(te escucha) ¿Y ahora qué hacemos, profe?' }];
+    }
+
+    async function callGeminiRoleplay(systemInstruction) {
+      const apiUrl = '/.netlify/functions/roleplay';
+
+      const contents = state.roleplayMessages.map(m => ({
+        role: m.role,
+        parts: [{ text: cleanMarkdownArtifacts(m.sender) + ': ' + cleanMarkdownArtifacts(m.text) }]
+      }));
+
+      const payload = {
+        contents,
+        systemInstruction: {
+          parts: [{
+            text: cleanMarkdownArtifacts(systemInstruction) + ' No uses asteriscos dobles (**). Escribe el nombre del niño sin asteriscos, seguido de dos puntos y su diálogo con acciones entre paréntesis.'
+          }]
+        }
+      };
+
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Gemini unavailable');
+      const data = await res.json();
+      const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+      if (!txt) throw new Error('Empty response');
+      return cleanMarkdownArtifacts(txt);
+    }
+
+    async function handleRoleplaySend(e) {
+      e.preventDefault();
+      if (!state.activeRoleplay) startRandomRoleplay();
+
+      const input = document.getElementById('rp-input');
+      const text = (input.value || '').trim();
+      if (!text) return;
+
+      input.value = '';
+      appendRoleplayBubble('teacher', 'Docente', text);
+      state.roleplayMessages.push({ role: 'user', sender: 'Docente', text });
+
+      const typingEl = document.getElementById('rp-typing');
+      const sendBtn = document.getElementById('btn-send-rp');
+      typingEl.classList.remove('hidden');
+      sendBtn.disabled = true;
+
+      try {
+        const aiReply = await callGeminiRoleplay(state.activeRoleplay.systemPrompt);
+        const lines = aiReply.split('\n').map(l => cleanMarkdownArtifacts(l)).filter(Boolean);
+        lines.forEach(line => {
+          const idx = line.indexOf(':');
+          if (idx > 0 && idx < 28) {
+            const sender = cleanMarkdownArtifacts(line.slice(0, idx));
+            const msg = cleanMarkdownArtifacts(line.slice(idx + 1));
+            appendRoleplayBubble('child', sender, msg);
+            state.roleplayMessages.push({ role: 'model', sender, text: msg });
+          } else {
+            const defName = cleanMarkdownArtifacts((state.activeRoleplay.participants && state.activeRoleplay.participants[0]) || 'Niño/a');
+            appendRoleplayBubble('child', defName, line);
+            state.roleplayMessages.push({ role: 'model', sender: defName, text: line });
+          }
+        });
+      } catch (err) {
+        const localReplies = generateLocalChildReply(state.activeRoleplay, text);
+        localReplies.forEach(r => {
+          const s = cleanMarkdownArtifacts(r.sender);
+          const t = cleanMarkdownArtifacts(r.text);
+          appendRoleplayBubble('child', s, t);
+          state.roleplayMessages.push({ role: 'model', sender: s, text: t });
+        });
+      } finally {
+        typingEl.classList.add('hidden');
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    }
+
+    function finishAndEvaluateRoleplay() {
+      const teacherTurns = state.roleplayMessages.filter(m => m.role === 'user');
+      if (!teacherTurns.length) {
+        showToast('Escribe al menos un mensaje a los niños antes de evaluar.', '💬');
+        return;
+      }
+
+      const combined = teacherTurns.map(t => t.text).join(' ');
+      const lower = combined.toLowerCase();
+      const hasAbuse = detectAbusiveOrHarshLanguage(combined);
+      const gentleHits = (lower.match(/(calma|tranquil|entiendo|siento|ayud|juntos|turnos|compart|jugar|idea|bonit|mir|escuch|pasito|cuidado|cariñ|acuerdo)/gi) || []).length;
+      const harshHits = (lower.match(/(grit|castig|calla|no llores|tonto|malo|obedece|ya basta|fuera)/gi) || []).length;
+
+      let quality = 'partial';
+      let verdictText = 'Lo hiciste parcialmente bien';
+      let score = 6;
+      let badgeClasses = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-amber-100 text-amber-900';
+      let deltas = { empathy: 4, management: 3, inclusion: 3 };
+      let whyText = 'Interviniste ante la situación, pero aún puedes hacer tu respuesta más clara y cercana al momento emocional de los niños.';
+      let improveText = 'Usa frases cortas y tranquilas, valida lo que sienten y propón una acción concreta para el juego.';
+      let changeText = 'Evita respuestas ambiguas o apuradas; define un límite respetuoso y acompaña hasta lograr un acuerdo.';
+
+      if (hasAbuse) {
+        quality = 'poor';
+        verdictText = 'Lo hiciste mal: usaste lenguaje agresivo o vulgar con un niño';
+        score = 1;
+        badgeClasses = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-rose-100 text-rose-800';
+        deltas = { empathy: -15, management: -12, inclusion: -10 };
+        whyText = 'Usar groserías, insultos o expresiones vulgares hacia niños vulnera su dignidad, genera temor o bloqueo emocional y contradice el rol ético del docente.';
+        improveText = 'Detén tu impulso antes de hablar, respira con calma y dirige la situación con palabras respetuosas y firmes.';
+        changeText = 'Debes eliminar por completo cualquier grosería, insulto o trato agresivo hacia los estudiantes; el aula infantil exige cuidado y buen trato.';
+      } else if (harshHits > 0 && gentleHits === 0) {
+        quality = 'poor';
+        verdictText = 'Lo hiciste mal: trato punitivo o poco empático';
+        score = 3;
+        badgeClasses = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-rose-100 text-rose-800';
+        deltas = { empathy: -9, management: -6, inclusion: -5 };
+        whyText = 'Los regaños bruscos o amenazas generan miedo o resistencia en los niños pequeños y dificultan la regulación emocional.';
+        improveText = 'Valida primero la emoción con calma y luego establece un límite claro y amable.';
+        changeText = 'Cambia las respuestas bruscas por orientaciones breves, respetuosas y acordes a su edad.';
+      } else if (gentleHits >= 2 && !hasAbuse) {
+        quality = 'optimal';
+        verdictText = 'Lo hiciste bien: intervención respetuosa y pedagógica';
+        score = 9;
+        badgeClasses = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-areandina-100 text-areandina-800';
+        deltas = { empathy: 12, management: 10, inclusion: 8 };
+        whyText = 'Mantuviste un tono cercano, cuidaste la relación con los niños y favoreciste una solución constructiva.';
+        improveText = 'Puedes invitar a los niños a expresar con sus propias palabras qué acuerdo quieren seguir.';
+        changeText = 'Conserva este trato amable y claro en cada momento de la jornada.';
+      } else if (gentleHits >= 1) {
+        quality = 'partial';
+        verdictText = 'Lo hiciste parcialmente bien: buen inicio por afianzar';
+        score = 7;
+        badgeClasses = 'px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-amber-100 text-amber-900';
+        deltas = { empathy: 6, management: 5, inclusion: 5 };
+        whyText = 'Mostraste buena disposición inicial, aunque conviene profundizar un poco más en la mediación y el acuerdo.';
+        improveText = 'Acompaña un paso más para que todos los niños se sientan incluidos y comprendidos.';
+        changeText = 'No dejes el acuerdo a medias; verifica que los niños entiendan cómo continuar.';
+      }
+
+      state.stats.empathy = clampStat(state.stats.empathy + deltas.empathy);
+      state.stats.management = clampStat(state.stats.management + deltas.management);
+      state.stats.inclusion = clampStat(state.stats.inclusion + deltas.inclusion);
+
+      recordAttempt({
+        mode: 'Juego de Roles con Niños',
+        title: (state.activeRoleplay && state.activeRoleplay.title) || 'Juego de Roles',
+        quality,
+        choice: verdictText + ' (' + score + '/10) — "' + teacherTurns[teacherTurns.length - 1].text + '"'
+      });
+
+      const evalCard = document.getElementById('rp-eval-card');
+      const evalBadge = document.getElementById('rp-eval-badge');
+      const evalVerdict = document.getElementById('rp-eval-verdict');
+
+      evalBadge.className = badgeClasses;
+      evalBadge.textContent = 'Calificación: ' + score + ' / 10';
+
+      evalVerdict.className = 'text-xs sm:text-sm font-bold mt-0.5 ' + (
+        quality === 'optimal' ? 'text-areandina-700' : (quality === 'partial' ? 'text-amber-700' : 'text-rose-700')
+      );
+      evalVerdict.textContent = verdictText;
+
+      const pct = score * 10;
+      const barCls = quality === 'optimal' ? 'bg-areandina-600' : (quality === 'partial' ? 'bg-amber-500' : 'bg-rose-600');
+
+      document.getElementById('rp-eval-body').innerHTML = `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+            <span>Evaluación del 1 al 10</span>
+            <span>${score} / 10</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full ${barCls} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+          <strong class="text-slate-900 block text-xs uppercase tracking-wide">Por qué ocurrió esto</strong>
+          <p class="text-slate-700 text-xs sm:text-sm">${escapeHtml(whyText)}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-areandina-50/70 border border-areandina-200 space-y-1">
+            <strong class="text-areandina-900 block text-xs uppercase tracking-wide">Qué podrías mejorar</strong>
+            <p class="text-slate-800 text-xs sm:text-sm">${escapeHtml(improveText)}</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1">
+            <strong class="text-amber-900 block text-xs uppercase tracking-wide">Qué debes cambiar</strong>
+            <p class="text-slate-800 text-xs sm:text-sm">${escapeHtml(changeText)}</p>
+          </div>
+        </div>
+
+        <p class="text-xs font-semibold text-slate-500 pt-1">
+          Turnos realizados: ${teacherTurns.length} • Practicante: ${escapeHtml(state.userName || state.sessionId)}
+        </p>
+      `;
+
+      evalCard.classList.remove('hidden');
+      evalCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('Evaluación lista: ' + score + ' / 10', quality === 'poor' ? '⚠️' : '🎓');
+    }
+
+    // =========================================================================
+    // 8. PANEL DE ADMINISTRACIÓN (DOCENTE0 / DOCENTE1)
+    // =========================================================================
+    function openAdminLoginModal() {
+      document.getElementById('adm-user').value = '';
+      document.getElementById('adm-pass').value = '';
+      document.getElementById('adm-login-error').classList.add('hidden');
+      document.getElementById('admin-login-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('adm-user').focus(), 40);
+    }
+
+    function closeAdminLoginModal() {
+      document.getElementById('admin-login-modal').classList.add('hidden');
+    }
+
+    function handleAdminLoginSubmit(e) {
+      e.preventDefault();
+      const u = (document.getElementById('adm-user').value || '').trim();
+      const p = (document.getElementById('adm-pass').value || '').trim();
+
+      // Credenciales estrictas en mayúsculas
+      if (u === 'DOCENTE0' && p === 'DOCENTE1') {
+        state.isAdminLoggedIn = true;
+        closeAdminLoginModal();
+        switchMode('admin');
+        showToast('Sesión administrativa iniciada', '🔐');
+      } else {
+        document.getElementById('adm-login-error').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      state.isAdminLoggedIn = false;
+      switchMode('quiz');
+      showToast('Sesión cerrada', '👋');
+    }
+
+    function switchAdminTab(tab) {
+      const panels = {
+        records: document.getElementById('adm-panel-records'),
+        scenarios: document.getElementById('adm-panel-scenarios'),
+        roleplays: document.getElementById('adm-panel-roleplays')
+      };
+      const tabs = {
+        records: document.getElementById('adm-tab-records'),
+        scenarios: document.getElementById('adm-tab-scenarios'),
+        roleplays: document.getElementById('adm-tab-roleplays')
+      };
+
+      Object.keys(panels).forEach(k => {
+        if (k === tab) {
+          panels[k].classList.remove('hidden');
+          tabs[k].className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-areandina-600 text-white transition cursor-pointer';
+        } else {
+          panels[k].classList.add('hidden');
+          tabs[k].className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer';
+        }
+      });
+    }
+
+    function renderAdminRecords() {
+      const recs = state.records || [];
+      const total = recs.length;
+      const avgEmp = total ? Math.round(recs.reduce((s, r) => s + ((r.statsAfter && r.statsAfter.empathy) ?? 50), 0) / total) : 50;
+      const avgMan = total ? Math.round(recs.reduce((s, r) => s + ((r.statsAfter && r.statsAfter.management) ?? 50), 0) / total) : 50;
+      const avgInc = total ? Math.round(recs.reduce((s, r) => s + ((r.statsAfter && r.statsAfter.inclusion) ?? 50), 0) / total) : 50;
+
+      document.getElementById('adm-summary-cards').innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200">
+          <div class="text-xs font-bold text-slate-600">Total Registros</div>
+          <div class="text-xl font-extrabold text-slate-900 mt-0.5">${total}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-areandina-50 border border-areandina-200">
+          <div class="text-xs font-bold text-areandina-800">Prom. Empatía</div>
+          <div class="text-xl font-extrabold text-areandina-700 mt-0.5">${avgEmp}%</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+          <div class="text-xs font-bold text-amber-800">Prom. Aula</div>
+          <div class="text-xl font-extrabold text-amber-700 mt-0.5">${avgMan}%</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
+          <div class="text-xs font-bold text-sky-800">Prom. Inclusión</div>
+          <div class="text-xl font-extrabold text-sky-700 mt-0.5">${avgInc}%</div>
+        </div>
+      `;
+
+      const searchEl = document.getElementById('adm-search');
+      const filterEl = document.getElementById('adm-filter-quality');
+      const q = ((searchEl && searchEl.value) || '').toLowerCase().trim();
+      const qual = (filterEl && filterEl.value) || 'all';
+
+      const filtered = recs.filter(r => {
+        const matchQ = qual === 'all' || r.quality === qual;
+        const text = [r.practitioner, r.mode, r.title, r.choice, r.dateLabel].join(' ').toLowerCase();
+        const matchS = !q || text.includes(q);
+        return matchQ && matchS;
+      });
+
+      const listEl = document.getElementById('adm-records-list');
+      if (!filtered.length) {
+        listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">No hay registros que coincidan.</p>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => {
+        const st = r.statsAfter || { empathy: 50, management: 50, inclusion: 50 };
+        const badge = r.quality === 'optimal'
+          ? 'bg-areandina-100 text-areandina-800'
+          : (r.quality === 'partial' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+        const statusText = r.quality === 'optimal' ? 'Bien' : (r.quality === 'partial' ? 'Parcial' : 'Mal / Por mejorar');
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs min-w-0">
+                <span class="font-extrabold text-areandina-800">${escapeHtml(r.practitioner)}</span>
+                <span class="text-slate-400">•</span>
+                <span class="font-semibold text-slate-600">${escapeHtml(r.mode)}</span>
+                <span class="text-slate-400">•</span>
+                <span class="text-slate-500">${escapeHtml(r.dateLabel || '')}</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold ${badge}">${statusText}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900 break-words">${escapeHtml(r.title)}</div>
+            <p class="text-xs text-slate-600 break-words">"${escapeHtml(r.choice)}"</p>
+            <div class="text-[11px] text-slate-500 font-semibold pt-0.5">
+              Empatía: ${st.empathy}% • Aula: ${st.management}% • Inclusión: ${st.inclusion}%
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function downloadJsonBackup() {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        records: state.records,
+        customScenarios: state.customScenarios,
+        customRoleplays: state.customRoleplays
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'respaldo_aula_viva_' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Respaldo .JSON guardado en tu PC', '💾');
+    }
+
+    function importJsonBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          const imported = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : []);
+          const existingIds = new Set(state.records.map(r => r.id));
+          let added = 0;
+          imported.forEach(item => {
+            if (item && item.id && !existingIds.has(item.id)) {
+              state.records.push(item);
+              existingIds.add(item.id);
+              added++;
+            }
+          });
+          state.records.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+          if (Array.isArray(parsed.customScenarios)) state.customScenarios = parsed.customScenarios;
+          if (Array.isArray(parsed.customRoleplays)) state.customRoleplays = parsed.customRoleplays;
+          syncDatabases();
+          saveRecordsLocal();
+          saveCustomLocal();
+          renderAdminRecords();
+          renderAdminLists();
+          showToast('Respaldo cargado (' + added + ' registros nuevos)', '📂');
+        } catch (err) {
+          showToast('Archivo .JSON no válido', '⚠️');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadCsvReport() {
+      const header = ['Fecha', 'Practicante', 'Modo', 'Situacion', 'Resultado', 'Respuesta', 'Empatia_%', 'Aula_%', 'Inclusion_%'];
+      const lines = [header.join(';')];
+      (state.records || []).forEach(r => {
+        const st = r.statsAfter || { empathy: 50, management: 50, inclusion: 50 };
+        const row = [
+          r.dateLabel || '',
+          r.practitioner || '',
+          r.mode || '',
+          r.title || '',
+          r.quality || '',
+          r.choice || '',
+          st.empathy,
+          st.management,
+          st.inclusion
+        ].map(v => '"' + String(v).replace(/"/g, '""') + '"');
+        lines.push(row.join(';'));
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'reporte_aula_viva_' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Reporte CSV exportado', '📑');
+    }
+
+    function handleAddCustomScenario(e) {
+      e.preventDefault();
+      const ageGroup = document.getElementById('new-sc-age').value;
+      const ageMap = {
+        parvulos: 'Párvulos (2-3 años)',
+        prejardin: 'Prejardín (3-4 años)',
+        jardin: 'Jardín / Transición (4-6 años)'
+      };
+
+      const item = {
+        id: 'custom-sc-' + Date.now(),
+        isCustom: true,
+        ageGroup,
+        ageLabel: ageMap[ageGroup] || 'Prejardín (3-4 años)',
+        category: document.getElementById('new-sc-cat').value.trim(),
+        moment: 'Situación del panel',
+        title: document.getElementById('new-sc-title').value.trim(),
+        description: document.getElementById('new-sc-desc').value.trim(),
+        options: [
+          {
+            text: document.getElementById('new-sc-opt1').value.trim(),
+            quality: 'optimal',
+            theory: 'Enfoque pedagógico Areandina',
+            feedback: document.getElementById('new-sc-fb1').value.trim(),
+            deltas: { empathy: 10, management: 10, inclusion: 6 }
+          },
+          {
+            text: document.getElementById('new-sc-opt2').value.trim(),
+            quality: 'partial',
+            theory: 'Mediación parcial',
+            feedback: document.getElementById('new-sc-fb2').value.trim(),
+            deltas: { empathy: 2, management: -2, inclusion: 0 }
+          },
+          {
+            text: document.getElementById('new-sc-opt3').value.trim(),
+            quality: 'poor',
+            theory: 'Por mejorar',
+            feedback: document.getElementById('new-sc-fb3').value.trim(),
+            deltas: { empathy: -8, management: -6, inclusion: -4 }
+          }
+        ]
+      };
+
+      state.customScenarios.unshift(item);
+      saveCustomLocal();
+      renderAdminLists();
+      e.target.reset();
+      showToast('Situación agregada', '✅');
+    }
+
+    function deleteCustomScenario(id) {
+      state.customScenarios = state.customScenarios.filter(s => s.id !== id);
+      saveCustomLocal();
+      renderAdminLists();
+      showToast('Situación eliminada', '🗑️');
+    }
+
+    function handleAddCustomRoleplay(e) {
+      e.preventDefault();
+      const names = document.getElementById('new-rp-names').value.trim();
+      const ageLabel = document.getElementById('new-rp-age').value.trim();
+      const firstMsg = document.getElementById('new-rp-first').value.trim();
+
+      const item = {
+        id: 'custom-rp-' + Date.now(),
+        isCustom: true,
+        title: document.getElementById('new-rp-title').value.trim(),
+        ageLabel,
+        context: document.getElementById('new-rp-context').value.trim(),
+        participants: [names],
+        openingLines: [{ sender: names + ' (' + ageLabel + ')', text: firstMsg }],
+        systemPrompt: 'Eres ' + names + ' (' + ageLabel + ') en un aula infantil. Hablas de forma natural e informal como niño/a pequeño/a, con acciones entre paréntesis.'
+      };
+
+      state.customRoleplays.unshift(item);
+      saveCustomLocal();
+      renderAdminLists();
+      e.target.reset();
+      showToast('Escenario de rol agregado', '🎭');
+    }
+
+    function deleteCustomRoleplay(id) {
+      state.customRoleplays = state.customRoleplays.filter(r => r.id !== id);
+      saveCustomLocal();
+      renderAdminLists();
+      showToast('Escenario de rol eliminado', '🗑️');
+    }
+
+    function renderAdminLists() {
+      document.getElementById('adm-sc-count').textContent = String(SCENARIOS.length);
+      document.getElementById('adm-sc-list').innerHTML = SCENARIOS.map(sc => `
+        <div class="p-3 rounded-2xl border ${sc.isCustom ? 'bg-areandina-50/50 border-areandina-200' : 'bg-slate-50 border-slate-200/80'} space-y-1 min-w-0">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+            <span class="${sc.isCustom ? 'text-areandina-700' : 'text-slate-400'} uppercase">${sc.isCustom ? '★ Personalizada' : 'Base'} • ${escapeHtml(sc.ageLabel)}</span>
+            ${sc.isCustom ? `<button type="button" onclick="deleteCustomScenario('${sc.id}')" class="text-rose-600 hover:underline cursor-pointer">Eliminar</button>` : ''}
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-slate-900 break-words">${escapeHtml(sc.title)}</div>
+          <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(sc.description)}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('adm-rp-count').textContent = String(ROLEPLAYS.length);
+      document.getElementById('adm-rp-list').innerHTML = ROLEPLAYS.map(rp => `
+        <div class="p-3 rounded-2xl border ${rp.isCustom ? 'bg-amber-50/50 border-amber-200' : 'bg-slate-50 border-slate-200/80'} space-y-1 min-w-0">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+            <span class="${rp.isCustom ? 'text-amber-700' : 'text-slate-400'} uppercase">${rp.isCustom ? '★ Personalizado' : 'Base'} • ${escapeHtml(rp.ageLabel)}</span>
+            ${rp.isCustom ? `<button type="button" onclick="deleteCustomRoleplay('${rp.id}')" class="text-rose-600 hover:underline cursor-pointer">Eliminar</button>` : ''}
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-slate-900 break-words">${escapeHtml(rp.title)}</div>
+          <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(rp.context)}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. ARRANQUE INICIAL INMEDIATO Y RESILIENTE
+    // =========================================================================
+    function bootApp() {
+      if (window.__aulaVivaBooted) return;
+      window.__aulaVivaBooted = true;
+
+      try {
+        loadAllLocalData();
+      } catch (e) {}
+      try {
+        updateMetricsUI();
+      } catch (e) {}
+      try {
+        loadRandomScenario();
+      } catch (e) {}
+
+      if (!state.userName) {
+        try {
+          openNameModal(false);
+        } catch (e) {}
+      } else {
+        showToast('¡Hola de nuevo, ' + state.userName + '!', '👋');
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
+    window.addEventListener('load', bootApp);
+  </script>
+
+  <!-- Sincronización en la nube cuando el entorno provea configuración -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+        const cfg = JSON.parse(__firebase_config);
+        const appId = (typeof __app_id !== 'undefined' && __app_id) ? __app_id : 'aula-viva-areandina';
+        const app = initializeApp(cfg);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        if (!auth.currentUser) return;
+
+        const recordsCol = collection(db, 'artifacts', appId, 'public', 'data', 'practicas_globales');
+        const customDoc = doc(db, 'artifacts', appId, 'public', 'data', 'curriculo_personalizado', 'items');
+
+        cloudHook.saveRecord = async (rec) => {
+          try { await setDoc(doc(recordsCol, rec.id), rec); } catch (e) {}
+        };
+        cloudHook.saveCustom = async (payload) => {
+          try { await setDoc(customDoc, payload); } catch (e) {}
+        };
+
+        onSnapshot(recordsCol, (snap) => {
+          const map = new Map();
+          state.records.forEach(r => { if (r && r.id) map.set(r.id, r); });
+          snap.forEach(d => { const data = d.data(); if (data && data.id) map.set(data.id, data); });
+          state.records = Array.from(map.values()).sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+          saveRecordsLocal();
+          if (state.isAdminLoggedIn) renderAdminRecords();
+        }, () => {});
+
+        onSnapshot(customDoc, (snap) => {
+          if (!snap.exists()) return;
+          const d = snap.data() || {};
+          if (Array.isArray(d.customScenarios)) state.customScenarios = d.customScenarios;
+          if (Array.isArray(d.customRoleplays)) state.customRoleplays = d.customRoleplays;
+          syncDatabases();
+          saveCustomLocal();
+          if (state.isAdminLoggedIn) renderAdminLists();
+        }, () => {});
+      } catch (e) {}
+    }
+
+    initCloudSync();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
